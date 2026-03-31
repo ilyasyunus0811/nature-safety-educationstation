@@ -3,12 +3,11 @@
 import { useState, useEffect, useCallback, Suspense, memo } from 'react';
 import dynamic from 'next/dynamic';
 import { useGameState } from '@/hooks/useGameState';
-import { initializeTheme } from '@/hooks/useTheme';
 import Navigation from '@/components/navigation/Navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Target } from 'lucide-react';
 
-// 动态导入组件
+// 动态导入组件 - 全部禁用SSR
 const ScenarioView = dynamic(() => import('@/components/scenario/ScenarioView'), {
   loading: () => <div className="flex items-center justify-center h-64 text-muted-foreground">加载中...</div>,
   ssr: false,
@@ -76,20 +75,29 @@ const MainViewRenderer = memo(function MainViewRenderer({ view }: { view: string
 });
 
 export default function Home() {
+  const [mounted, setMounted] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
   const { currentView } = useGameState();
 
-  // 初始化主题 - 只运行一次
+  // 确保只在客户端渲染
   useEffect(() => {
-    initializeTheme();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setMounted(true);
   }, []);
 
   const handleOpenAuth = useCallback(() => setShowAuth(true), []);
   const handleOpenAdmin = useCallback(() => setShowAdmin(true), []);
   const handleCloseAuth = useCallback((open: boolean) => setShowAuth(open), []);
   const handleCloseAdmin = useCallback((open: boolean) => setShowAdmin(open), []);
+
+  // 服务端渲染占位符
+  if (!mounted) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950">
+        <div className="text-muted-foreground">加载中...</div>
+      </div>
+    );
+  }
 
   const isScenarioPage = currentView === 'scenario';
 
@@ -132,10 +140,9 @@ export default function Home() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <span className="font-semibold text-amber-800 dark:text-amber-200">学习提示</span>
-                      <span className="px-2 py-0.5 rounded-full bg-amber-200/50 dark:bg-amber-800/50 text-xs text-amber-700 dark:text-amber-300">重要</span>
                     </div>
                     <p className="text-amber-700 dark:text-amber-300 leading-relaxed">
-                      每个场景都有多个结局，你的选择将影响故事走向。尝试不同的选择，体验不同的结果！
+                      每个场景都有多个结局，你的选择将影响故事走向。
                     </p>
                   </div>
                 </div>
