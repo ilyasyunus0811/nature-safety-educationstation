@@ -49,3 +49,12 @@ prompt
 server.log
 # Skills directory
 /skills/
+# Custom ignores
+.accesslog
+.stats
+server.log
+*.log
+test-*.ts
+test-*.mjs
+run-server.sh
+start-server.sh

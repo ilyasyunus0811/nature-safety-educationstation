@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useMemo, memo } from 'react';
+import { useState, useCallback, useMemo, memo, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -448,19 +448,22 @@ export default function DisasterScienceView() {
   
   const [selectedDisaster, setSelectedDisaster] = useState<DisasterInfo | null>(null);
   const [activeGameIndex, setActiveGameIndex] = useState(0);
-  const [completedGames, setCompletedGames] = useState<Set<string>>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('causal-chain-completed');
-      if (saved) {
-        try {
-          return new Set(JSON.parse(saved));
-        } catch {
-          return new Set();
-        }
+  const [completedGames, setCompletedGames] = useState<Set<string>>(new Set());
+  
+  // 在客户端加载已完成的关卡
+  const [mounted, setMounted] = useState(false);
+  
+  useEffect(() => {
+    const saved = localStorage.getItem('causal-chain-completed');
+    if (saved) {
+      try {
+        setCompletedGames(new Set(JSON.parse(saved)));
+      } catch {
+        // ignore
       }
     }
-    return new Set();
-  });
+    setMounted(true);
+  }, []);
   
   const { setCurrentView, startScenario } = useGameState();
 

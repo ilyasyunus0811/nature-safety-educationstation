@@ -17,7 +17,7 @@ interface GameStateStore extends GameState {
 }
 
 const initialState: GameState = {
-  currentView: 'disaster',
+  currentView: 'scenario',
   currentScenario: null,
   currentScene: null,
   history: [],
