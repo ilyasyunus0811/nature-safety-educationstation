@@ -1,0 +1,189 @@
+/* css/style.css */
+
+/* --- 基础设置 --- */
+:root {
+  --brand-color: #059669;
+  --bg-dark: #0d0d1a;
+}
+
+body {
+  font-family: "Noto Sans SC", system-ui, sans-serif;
+  
+  /* --- 新增：彩色渐变背景 --- */
+  background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+  background-size: cover;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* --- 1. 启动屏特效 (来自 style1.css 的修复版) --- */
+
+/* 文字发光 - 减弱光晕防止重影 */
+.text-shadow-glow {
+  text-shadow: 0 0 5px rgba(66, 196, 183, 0.5); 
+}
+
+/* 核心粒子 - 尺寸调小(3px)，更细腻 */
+.text-particle {
+  position: absolute;
+  width: 3px;   /* 3px 细腻版 */
+  height: 3px;  /* 3px 细腻版 */
+  border-radius: 50%;
+  background: #ffffff;
+  /* 光晕更聚拢 */
+  box-shadow: 0 0 4px #42c4b7, 0 0 8px rgba(253, 187, 45, 0.8);
+  opacity: 0.1;
+  /* 动画 */
+  transform: translate(var(--start-x), var(--start-y)) scale(0.5);
+  transition: transform 3s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.5s ease-in;
+  will-change: transform, opacity;
+}
+
+.text-particle.converged {
+  opacity: 1;
+  transform: translate(var(--target-x), var(--target-y)) scale(1);
+}
+
+.text-particle.dissolving {
+  transition: transform 1s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.8s ease-in 0.1s;
+  transform: translate(var(--dissolve-x), var(--dissolve-y)) scale(0.1);
+  opacity: 0;
+}
+
+/* 背景漂浮粒子 */
+.bg-particle {
+  position: absolute;
+  background: rgba(45, 196, 183, 0.5);
+  border-radius: 50%;
+  box-shadow: 0 0 5px rgba(66, 196, 183, 0.4);
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(1); opacity: 0.1; }
+  50% { opacity: 0.8; }
+  100% { transform: translateY(-100vh) scale(0.5); opacity: 0; }
+}
+
+/* --- 2. 界面通用样式 (保留原版) --- */
+
+/* 场景卡片 */
+.scene-card {
+  width: 160px;
+  height: 200px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+.scene-card:hover {
+  border-color: var(--brand-color);
+  transform: translateY(-5px);
+  box-shadow: 0 10px 15px -3px rgba(5, 150, 105, 0.2);
+  background: #f0fdf4;
+}
+
+/* 按钮样式 */
+.btn {
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.2s;
+  color: white;
+  text-align: left;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+.btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.btn-success { background: linear-gradient(135deg, #10b981, #059669); }
+
+/* 反馈卡片状态样式 */
+.feedback-success {
+  background-color: #f0fdf4; 
+  border-color: #22c55e;
+  color: #15803d;
+}
+.feedback-success .tag { background-color: #22c55e; }
+
+.feedback-warning {
+  background-color: #fef2f2;
+  border-color: #ef4444;
+  color: #b91c1c;
+}
+.feedback-warning .tag { background-color: #ef4444; }
+
+.feedback-info {
+  background-color: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+.feedback-info .tag { background-color: #3b82f6; }
+
+/* 简单淡入动画 */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+/* css/style.css 追加内容 */
+
+/* --- 新版场景卡片样式 --- */
+.scene-card-new {
+    width: 150px;
+    height: 180px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+.scene-card-new:hover {
+    transform: translateY(-5px);
+    border-color: var(--brand-color);
+    box-shadow: 0 10px 15px rgba(5, 150, 105, 0.1);
+}
+.card-icon { font-size: 2.5rem; margin-bottom: 10px; }
+.card-title { font-weight: bold; color: #1e293b; font-size: 1rem; }
+.card-sub { font-size: 0.75rem; color: #64748b; margin-top: 5px; }
+
+/* --- 新版反馈卡片状态颜色 --- */
+.feedback-success {
+    background-color: #f0fdf4 !important; /* Green-50 */
+    border-color: #22c55e !important;     /* Green-500 */
+}
+.feedback-success #daofa-title { color: #15803d; }
+.feedback-success #daofa-tag { background-color: #22c55e; }
+
+.feedback-warning {
+    background-color: #fef2f2 !important; /* Red-50 */
+    border-color: #ef4444 !important;     /* Red-500 */
+}
+.feedback-warning #daofa-title { color: #b91c1c; }
+.feedback-warning #daofa-tag { background-color: #ef4444; }
+
+/* 模拟层图标浮动动画 */
+@keyframes float { 
+    0% { transform: translateY(0px); } 
+    50% { transform: translateY(-10px); } 
+    100% { transform: translateY(0px); } 
+}
+.animate-float { animation: float 3s ease-in-out infinite; }

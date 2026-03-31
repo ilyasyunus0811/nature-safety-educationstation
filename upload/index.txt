@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>自然异闻录 — 跨学科教学平台 (完整版)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@900&family=Noto+Sans+SC:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"> 
+  <style>
+      /* 简单的当前选中状态样式 */
+      .nav-item.active { color: #059669; border-bottom: 2px solid #059669; }
+  </style>
+</head>
+
+<body class="text-slate-900 antialiased font-sans h-screen flex flex-col overflow-hidden">
+
+  <div id="intro-screen" class="fixed inset-0 bg-[#0d0d1a] z-[2000] flex flex-col justify-center items-center transition-opacity duration-1000">
+      <button id="skip-btn" class="absolute top-5 right-5 px-4 py-2 bg-white/10 border border-white/30 text-white rounded-full text-sm hover:bg-white/30 transition backdrop-blur-sm z-[2005]">
+          ⏩ 跳过动画
+      </button>
+      
+      <canvas id="text-canvas" class="hidden"></canvas>
+      
+      <div id="intro-text" 
+        style="font-family: 'Ma Shan Zheng', cursive;"
+        class="invisible absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-8xl md:text-9xl text-white z-[2001] tracking-widest">
+        自然异闻录
+      </div>
+
+      <div id="text-particle-container" class="fixed inset-0 w-full h-full z-[2002] pointer-events-none flex justify-center items-center"></div>
+      
+      <div id="bg-particle-overlay" class="absolute inset-0 overflow-hidden pointer-events-none z-[1999]"></div>
+  </div>
+  <nav class="shrink-0 bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200 z-50">
+      <div class="flex justify-between items-center max-w-[1600px] mx-auto px-6 py-3">
+          <div class="flex items-center gap-2">
+              <span class="text-2xl">🌍</span>
+              <h1 class="text-xl font-bold text-slate-800 hidden md:block">自然异闻录</h1>
+          </div>
+          
+          <div class="flex space-x-6 text-sm font-bold text-slate-500">
+              <button onclick="switchTab('scenario')" id="nav-scenario" class="nav-item active hover:text-emerald-600 transition py-2">教学场景</button>
+              <button onclick="switchTab('ai')" id="nav-ai" class="nav-item hover:text-emerald-600 transition py-2">AI 互动</button>
+              <button onclick="switchTab('video')" id="nav-video" class="nav-item hover:text-emerald-600 transition py-2">视频资源</button>
+              <button onclick="switchTab('map')" id="nav-map" class="nav-item hover:text-emerald-600 transition py-2">地图/三维</button>
+              <button onclick="switchTab('reflection')" id="nav-reflection" class="nav-item hover:text-emerald-600 transition py-2">反思与思考</button>
+          </div>
+
+          <div class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">彦组</div>
+      </div>
+  </nav>
+
+  <main class="flex-1 max-w-[1600px] mx-auto w-full h-[calc(100vh-64px)] overflow-hidden p-4 relative">
+
+      <div id="view-scenario" class="view-section w-full h-full flex gap-4 hidden">
+    
+    <div class="interactive-section flex-[6] flex flex-col relative bg-white rounded-2xl shadow-xl overflow-hidden">
+        
+        <div id="lobby-overlay" class="absolute inset-0 bg-white z-10 flex flex-col items-center justify-center transition-all duration-300">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">请选择“生命安全与健康教育”主题场景</h2>
+            <div id="scene-cards" class="flex flex-wrap justify-center gap-5 px-4">
+                </div>
+        </div>
+
+        <div class="display-area flex-[2] bg-slate-800 relative overflow-hidden flex justify-center items-center m-4 rounded-xl">
+            <div id="sim-layer" class="w-full h-full flex flex-col justify-center items-center text-white transition-colors duration-500">
+                <div id="sim-icon" class="text-8xl mb-4 animate-bounce">🎬</div>
+                <div id="sim-text" class="text-xl font-bold px-4 text-center">请选择场景</div>
+            </div>
+        </div>
+
+        <div class="controls flex-1 bg-white px-6 pb-6 pt-2 flex flex-col overflow-y-auto">
+            <div id="question-text" class="text-lg font-bold text-slate-800 mb-4 border-l-4 border-blue-500 pl-3">
+                等待任务开始...
+            </div>
+            
+            <div id="btn-group" class="flex flex-wrap gap-3 mb-4">
+                </div>
+
+            <div id="daofa-card" class="hidden rounded-lg p-4 border-l-4 shadow-sm bg-slate-50 transition-all">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="font-bold flex items-center gap-2">
+                        <span id="daofa-icon">💡</span>
+                        <span id="daofa-title">知识解析</span>
+                    </div>
+                    <span id="daofa-tag" class="text-xs text-white px-2 py-1 rounded bg-orange-500">核心考点</span>
+                </div>
+                <div id="daofa-content" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap"></div>
+            </div>
+
+            <button id="back-to-lobby-btn" class="mt-auto self-start text-sm text-slate-400 hover:text-slate-600 hidden py-2">
+                ↩ 返回大厅
+            </button>
+        </div>
+    </div>
+
+    <div class="ai-section flex-[4] flex flex-col bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-3 text-center text-white font-bold">
+            🤖 跨学科智能助教
+        </div>
+        <iframe src="https://www.coze.cn/store/agent/7580347282428756020?bot_id=true" class="flex-1 w-full border-none"></iframe>
+    </div>
+
+</div>
+
+      <div id="view-ai" class="view-section w-full h-full hidden">
+          <div class="w-full h-full bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col">
+              <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 text-center shrink-0">
+                  <h2 class="text-white text-2xl font-bold">🤖 全功能 AI 智能助教</h2>
+                  <p class="text-indigo-100 text-sm">跨学科知识问答、情感咨询、应急处理建议</p>
+              </div>
+              <iframe src="https://www.coze.cn/store/agent/7580347282428756020?bot_id=true" class="flex-1 w-full border-none"></iframe>
+          </div>
+      </div>
+
+      <div id="view-video" class="view-section w-full h-full hidden overflow-y-auto">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-10">
+              <div class="bg-white p-4 rounded-xl shadow-md">
+                  <video class="aspect-video rounded-lg mb-4 border-0" src="assets/早预警，早行动！当中国人面对自然灾害(1080P).mp4" controls allowfullscreen="allowfullscreen" width="100%" height="100%"></video>
+                  <h3 class="font-bold text-lg">早预警，早行动！当中国人面对自然灾害</h3>
+                  <p class="text-slate-500 text-sm">自然灾害应对教学资源</p>
+              </div>
+              <div class="bg-white p-4 rounded-xl shadow-md">
+                  <video class="aspect-video rounded-lg mb-4 border-0" src="assets/遭遇强烈地震，在室内如何紧急自救_(720P).mp4" controls allowfullscreen="allowfullscreen" width="100%" height="100%"></video>
+                  <h3 class="font-bold text-lg">遭遇强烈地震，在室内如何紧急自救</h3>
+                  <p class="text-slate-500 text-sm">自然灾害应对教学资源</p>
+              </div>
+              <div class="bg-white p-4 rounded-xl shadow-md">
+                  <video class="aspect-video rounded-lg mb-4 border-0" src="assets/应急科普短视频为生命续航(720P).mp4" controls allowfullscreen="allowfullscreen" width="100%" height="100%"></video>
+                  <h3 class="font-bold text-lg">应急科普短视频为生命续航</h3>
+                  <p class="text-slate-500 text-sm">自然灾害应对教学资源</p>
+              </div>
+          </div>
+      </div>
+
+      <div id="view-map" class="view-section w-full h-full hidden">
+          <div class="w-full h-full bg-white rounded-2xl shadow-xl overflow-hidden relative">
+               <iframe src="https://3d-app.yunser.com/earth" class="w-full h-full border-none"></iframe>
+               <div class="absolute top-4 left-4 bg-white/90 p-3 rounded-lg shadow backdrop-blur-sm">
+                   <h3 class="font-bold">🌏 3D 地球视图</h3>
+                   <p class="text-xs text-slate-500">拖动查看全球地形地貌</p>
+               </div>
+          </div>
+      </div>
+
+      <div id="view-reflection" class="view-section w-full h-full hidden overflow-y-auto flex justify-center">
+          <div class="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-8 h-fit min-h-[500px]">
+              <h2 class="text-3xl font-bold text-slate-800 mb-6 border-b pb-4">📝 学习反思与思考</h2>
+              <div class="space-y-6">
+                  <div>
+                      <label class="block text-slate-700 font-bold mb-2">1. 在刚才的场景决策中，你认为最难的选择是什么？为什么？</label>
+                      <textarea class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 h-32" placeholder="请输入你的思考..."></textarea>
+                  </div>
+                  <div>
+                      <label class="block text-slate-700 font-bold mb-2">2. 结合所学知识，你认为应该如何平衡“自救”与“救人”？</label>
+                      <textarea class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 h-32" placeholder="请输入你的看法..."></textarea>
+                  </div>
+                  <button class="bg-emerald-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-emerald-700 transition w-full">提交反思报告</button>
+              </div>
+          </div>
+      </div>
+
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
