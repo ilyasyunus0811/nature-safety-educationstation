@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useState } from 'react';
+import { memo, useState, useMemo } from 'react';
 
 // 灾害类型
 type DisasterType = 'earthquake' | 'landslide' | 'rainstorm' | 'fire' | 'heatwave' | 'flood';
@@ -17,9 +17,9 @@ interface DisasterLocation {
   magnitude?: string;
 }
 
-// 真实灾害案例数据 - 26个点位
+// 真实灾害案例数据 - 26个点位（优化坐标）
 const disasterLocations: DisasterLocation[] = [
-  // 地震
+  // 地震 (8个)
   { id: 'e1', name: '汶川', province: '四川', type: 'earthquake', lat: 31.0, lng: 103.4, year: 2008, magnitude: '8.0级' },
   { id: 'e2', name: '唐山', province: '河北', type: 'earthquake', lat: 39.6, lng: 118.2, year: 1976, magnitude: '7.8级' },
   { id: 'e3', name: '玉树', province: '青海', type: 'earthquake', lat: 33.0, lng: 96.8, year: 2010, magnitude: '7.1级' },
@@ -28,26 +28,26 @@ const disasterLocations: DisasterLocation[] = [
   { id: 'e6', name: '丽江', province: '云南', type: 'earthquake', lat: 26.9, lng: 100.2, year: 1996, magnitude: '7.0级' },
   { id: 'e7', name: '九寨沟', province: '四川', type: 'earthquake', lat: 33.3, lng: 103.9, year: 2017, magnitude: '7.0级' },
   { id: 'e8', name: '花莲', province: '台湾', type: 'earthquake', lat: 23.9, lng: 121.5, year: 2024, magnitude: '7.3级' },
-  // 滑坡
+  // 滑坡 (4个)
   { id: 'l1', name: '舟曲', province: '甘肃', type: 'landslide', lat: 33.8, lng: 104.4, year: 2010, magnitude: '特大泥石流' },
   { id: 'l2', name: '茂县', province: '四川', type: 'landslide', lat: 31.7, lng: 103.9, year: 2017, magnitude: '特大滑坡' },
   { id: 'l3', name: '盐津', province: '云南', type: 'landslide', lat: 28.1, lng: 104.2, year: 2006, magnitude: '特大滑坡' },
   { id: 'l4', name: '新滩', province: '湖北', type: 'landslide', lat: 30.8, lng: 110.8, year: 1985, magnitude: '大型滑坡' },
-  // 暴雨
+  // 暴雨 (5个)
   { id: 'r1', name: '郑州', province: '河南', type: 'rainstorm', lat: 34.7, lng: 113.6, year: 2021, magnitude: '特大暴雨' },
   { id: 'r2', name: '北京', province: '北京', type: 'rainstorm', lat: 39.9, lng: 116.4, year: 2012, magnitude: '特大暴雨' },
   { id: 'r3', name: '温州', province: '浙江', type: 'rainstorm', lat: 27.9, lng: 120.7, year: 2006, magnitude: '超强台风暴雨' },
   { id: 'r4', name: '汕头', province: '广东', type: 'rainstorm', lat: 23.4, lng: 116.7, year: 1922, magnitude: '强台风海啸' },
   { id: 'r5', name: '海口', province: '海南', type: 'rainstorm', lat: 20.0, lng: 110.3, year: 2014, magnitude: '超强台风' },
-  // 火灾
+  // 火灾 (3个)
   { id: 'f1', name: '大兴安岭', province: '内蒙古', type: 'fire', lat: 51.7, lng: 124.8, year: 1987, magnitude: '特大森林火灾' },
   { id: 'f2', name: '凉山', province: '四川', type: 'fire', lat: 27.9, lng: 102.3, year: 2019, magnitude: '重大森林火灾' },
   { id: 'f3', name: '天津港', province: '天津', type: 'fire', lat: 39.1, lng: 117.2, year: 2015, magnitude: '特别重大火灾爆炸' },
-  // 高温
+  // 高温 (3个)
   { id: 'h1', name: '重庆', province: '重庆', type: 'heatwave', lat: 29.6, lng: 106.5, year: 2022, magnitude: '极端高温' },
   { id: 'h2', name: '武汉', province: '湖北', type: 'heatwave', lat: 30.6, lng: 114.3, year: 2013, magnitude: '极端高温' },
   { id: 'h3', name: '南京', province: '江苏', type: 'heatwave', lat: 32.1, lng: 118.8, year: 2022, magnitude: '极端高温' },
-  // 洪水
+  // 洪水 (3个)
   { id: 'fl1', name: '长江流域', province: '多省', type: 'flood', lat: 30.5, lng: 114.3, year: 1998, magnitude: '特大洪水' },
   { id: 'fl2', name: '淮河流域', province: '多省', type: 'flood', lat: 33.5, lng: 116.5, year: 2003, magnitude: '特大洪水' },
   { id: 'fl3', name: '珠江流域', province: '广东', type: 'flood', lat: 23.1, lng: 113.3, year: 1994, magnitude: '特大洪水' },
@@ -63,7 +63,55 @@ const disasterColors: Record<DisasterType, string> = {
   flood: '#0ea5e9',
 };
 
-// 中国省份SVG路径
+// 省份灾害风险等级配置
+type RiskLevel = 'high' | 'medium' | 'low';
+
+const provinceRiskLevel: Record<string, RiskLevel> = {
+  // 高风险 - 地震带
+  '四川': 'high',
+  '云南': 'high',
+  '青海': 'high',
+  '甘肃': 'high',
+  '西藏': 'high',
+  '河北': 'high',
+  '台湾': 'high',
+  // 中风险 - 洪水/台风/高温
+  '河南': 'medium',
+  '湖北': 'medium',
+  '湖南': 'medium',
+  '江西': 'medium',
+  '广东': 'medium',
+  '广西': 'medium',
+  '海南': 'medium',
+  '浙江': 'medium',
+  '福建': 'medium',
+  '江苏': 'medium',
+  '安徽': 'medium',
+  '重庆': 'medium',
+  '贵州': 'medium',
+  '陕西': 'medium',
+  '山西': 'medium',
+  '山东': 'medium',
+  '辽宁': 'medium',
+  '吉林': 'medium',
+  '黑龙江': 'medium',
+  '内蒙古': 'medium',
+  '北京': 'medium',
+  '天津': 'medium',
+  '上海': 'medium',
+  // 低风险
+  '新疆': 'low',
+  '宁夏': 'low',
+};
+
+// 省份颜色配置（根据风险等级）
+const provinceColors: Record<RiskLevel, { fill: string; stroke: string }> = {
+  high: { fill: '#fef2f2', stroke: '#fca5a5' },    // 浅红色调
+  medium: { fill: '#fefce8', stroke: '#fde047' },  // 浅黄色调
+  low: { fill: '#f0fdf4', stroke: '#86efac' },     // 浅绿色调
+};
+
+// 中国省份SVG路径（优化版）
 const provincePaths: Record<string, string> = {
   '新疆': 'M 80,120 L 120,100 L 180,105 L 230,120 L 265,165 L 285,230 L 280,310 L 260,385 L 215,430 L 155,440 L 95,415 L 55,360 L 40,285 L 45,205 L 60,145 L 80,120 Z',
   '西藏': 'M 55,360 L 95,415 L 155,440 L 215,430 L 250,440 L 285,500 L 305,570 L 290,645 L 245,695 L 170,710 L 95,680 L 45,620 L 25,545 L 35,465 L 55,360 Z',
@@ -99,25 +147,96 @@ const provincePaths: Record<string, string> = {
   '上海': 'M 840,495 L 870,488 L 888,512 L 875,538 L 845,538 L 840,495 Z',
 };
 
-// 经纬度转SVG坐标
+// 中国主要地震带路径（平滑曲线）
+const seismicBelts = [
+  {
+    name: '青藏高原地震带',
+    path: 'M 160,700 C 200,650 250,600 310,550 C 370,500 420,460 480,450 C 540,440 580,460 600,500',
+    color: '#ef4444',
+  },
+  {
+    name: '华北地震带',
+    path: 'M 560,250 C 600,260 640,270 680,280 C 720,290 760,285 800,270',
+    color: '#f97316',
+  },
+  {
+    name: '东南沿海地震带',
+    path: 'M 720,640 C 760,680 790,720 820,760 C 850,800 870,820 890,830',
+    color: '#eab308',
+  },
+  {
+    name: '南北地震带',
+    path: 'M 320,280 C 340,350 350,420 360,500 C 370,580 360,650 340,720',
+    color: '#dc2626',
+  },
+];
+
+// 经纬度转SVG坐标（优化版 - 更准确的投影）
 function geoToSvg(lat: number, lng: number): { x: number; y: number } {
-  const x = ((lng - 68) / 72) * 1024;
-  const y = ((54 - lat) / 40) * 900;
+  // 中国范围：lng 73-135, lat 18-54
+  // SVG viewBox: 0-1024 (x), 0-900 (y)
+  const x = ((lng - 73) / 62) * 1024;
+  const y = ((54 - lat) / 36) * 900;
   return { x: Math.max(20, Math.min(1000, x)), y: Math.max(20, Math.min(880, y)) };
+}
+
+// 获取省份颜色
+function getProvinceColor(name: string): { fill: string; stroke: string } {
+  const level = provinceRiskLevel[name] || 'low';
+  return provinceColors[level];
 }
 
 export default function ChinaMap() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [hoveredProvince, setHoveredProvince] = useState<string | null>(null);
+  const [showBelts, setShowBelts] = useState(true);
+
+  // 按类型分组灾害点
+  const groupedDisasters = useMemo(() => {
+    const groups: Record<DisasterType, DisasterLocation[]> = {
+      earthquake: [],
+      landslide: [],
+      rainstorm: [],
+      fire: [],
+      heatwave: [],
+      flood: [],
+    };
+    disasterLocations.forEach(loc => {
+      groups[loc.type].push(loc);
+    });
+    return groups;
+  }, []);
 
   return (
     <svg viewBox="0 0 1024 900" className="w-full h-full" style={{ fontFamily: 'system-ui, sans-serif' }}>
       <defs>
+        {/* 海洋渐变 */}
         <linearGradient id="oceanGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#e5f2fc" />
-          <stop offset="100%" stopColor="#c8ddf0" />
+          <stop offset="0%" stopColor="#e0f2fe" />
+          <stop offset="100%" stopColor="#bae6fd" />
         </linearGradient>
+        
+        {/* 阴影效果 */}
         <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
           <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#000" floodOpacity="0.1"/>
+        </filter>
+        
+        {/* 灾害带发光效果 */}
+        <filter id="beltGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+        
+        {/* 灾害点发光效果 */}
+        <filter id="pointGlow" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="2" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
         </filter>
       </defs>
 
@@ -126,103 +245,177 @@ export default function ChinaMap() {
 
       {/* 省份区域 */}
       <g id="provinces" filter="url(#dropShadow)">
-        {Object.entries(provincePaths).map(([name, path]) => (
-          <path
-            key={name}
-            d={path}
-            fill="#faf8f5"
-            stroke="#d5d3cb"
-            strokeWidth="1"
-            className="transition-opacity duration-150 cursor-pointer hover:opacity-90"
-          />
-        ))}
+        {Object.entries(provincePaths).map(([name, path]) => {
+          const colors = getProvinceColor(name);
+          const isHovered = hoveredProvince === name;
+          return (
+            <path
+              key={name}
+              d={path}
+              fill={isHovered ? '#fff' : colors.fill}
+              stroke={colors.stroke}
+              strokeWidth={isHovered ? 2 : 1}
+              className="transition-all duration-150 cursor-pointer"
+              onMouseEnter={() => setHoveredProvince(name)}
+              onMouseLeave={() => setHoveredProvince(null)}
+            />
+          );
+        })}
       </g>
 
+      {/* 灾害带 */}
+      {showBelts && (
+        <g id="seismic-belts" opacity={0.6}>
+          {seismicBelts.map((belt, index) => (
+            <g key={index}>
+              <path
+                d={belt.path}
+                fill="none"
+                stroke={belt.color}
+                strokeWidth="12"
+                strokeLinecap="round"
+                opacity={0.2}
+                filter="url(#beltGlow)"
+              />
+              <path
+                d={belt.path}
+                fill="none"
+                stroke={belt.color}
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray="8,4"
+              />
+            </g>
+          ))}
+        </g>
+      )}
+
       {/* 主要河流 */}
-      <g fill="none" stroke="#9ecff0" strokeWidth="2" strokeLinecap="round" opacity="0.7">
+      <g fill="none" stroke="#7dd3fc" strokeWidth="2" strokeLinecap="round" opacity={0.5}>
+        {/* 黄河 */}
         <path d="M 160,310 C 200,305 260,320 320,335 C 380,350 440,330 500,305 C 560,278 620,268 680,290 C 740,315 780,350 810,395" />
+        {/* 长江 */}
         <path d="M 130,480 C 200,475 300,485 400,495 C 500,505 600,500 700,490 C 780,482 840,480 890,490" />
+        {/* 珠江 */}
         <path d="M 450,680 C 500,688 560,695 620,710 C 680,725 720,745 750,770" />
       </g>
 
       {/* 主要湖泊 */}
-      <g fill="#9ecff0" opacity="0.6">
-        <ellipse cx="295" cy="365" rx="20" ry="12" />
-        <ellipse cx="650" cy="510" rx="12" ry="18" />
-        <ellipse cx="575" cy="505" rx="16" ry="12" />
-        <ellipse cx="780" cy="465" rx="10" ry="8" />
+      <g fill="#7dd3fc" opacity={0.5}>
+        <ellipse cx="295" cy="365" rx="18" ry="10" />
+        <ellipse cx="650" cy="510" rx="10" ry="15" />
+        <ellipse cx="575" cy="505" rx="14" ry="10" />
+        <ellipse cx="780" cy="465" rx="8" ry="6" />
       </g>
 
       {/* 灾害点标记 */}
-      {disasterLocations.map((location) => {
-        const { x, y } = geoToSvg(location.lat, location.lng);
-        const isHovered = hoveredId === location.id;
-        const color = disasterColors[location.type];
-        
-        return (
-          <g 
-            key={location.id}
-            transform={`translate(${x}, ${y})`}
-            onMouseEnter={() => setHoveredId(location.id)}
-            onMouseLeave={() => setHoveredId(null)}
-            style={{ cursor: 'pointer' }}
-          >
-            <circle r={isHovered ? 10 : 6} fill={color} opacity={0.9} />
-            <circle r={isHovered ? 14 : 10} fill={color} opacity={0.2} />
-            
-            {isHovered && (
-              <g transform="translate(0, -20)">
-                <rect x="-45" y="-20" width="90" height="35" rx="4" fill="white" stroke="#e2e8f0" strokeWidth="1" />
-                <text x="0" y="-4" textAnchor="middle" fontSize="10" fontWeight="600" fill="#1e293b">{location.name}</text>
-                <text x="0" y="8" textAnchor="middle" fontSize="8" fill="#64748b">{location.province} · {location.year}年</text>
-              </g>
-            )}
-          </g>
-        );
-      })}
+      <g id="disaster-points">
+        {disasterLocations.map((location) => {
+          const { x, y } = geoToSvg(location.lat, location.lng);
+          const isHovered = hoveredId === location.id;
+          const color = disasterColors[location.type];
+          
+          return (
+            <g 
+              key={location.id}
+              transform={`translate(${x}, ${y})`}
+              onMouseEnter={() => setHoveredId(location.id)}
+              onMouseLeave={() => setHoveredId(null)}
+              style={{ cursor: 'pointer' }}
+            >
+              {/* 外圈光晕 */}
+              <circle r={isHovered ? 16 : 12} fill={color} opacity={0.15} />
+              {/* 中圈 */}
+              <circle r={isHovered ? 10 : 7} fill={color} opacity={0.3} />
+              {/* 内核 */}
+              <circle r={isHovered ? 6 : 4} fill={color} stroke="#fff" strokeWidth={1.5} filter="url(#pointGlow)" />
+              
+              {/* 悬停提示 */}
+              {isHovered && (
+                <g transform="translate(0, -24)">
+                  <rect x="-50" y="-22" width="100" height="38" rx="5" fill="white" stroke="#e2e8f0" strokeWidth="1" filter="url(#dropShadow)" />
+                  <text x="0" y="-5" textAnchor="middle" fontSize="11" fontWeight="600" fill="#1e293b">{location.name}</text>
+                  <text x="0" y="8" textAnchor="middle" fontSize="9" fill="#64748b">{location.province} · {location.year}年</text>
+                </g>
+              )}
+            </g>
+          );
+        })}
+      </g>
 
       {/* 南海诸岛示意框 */}
       <g transform="translate(620, 760)">
-        <rect x="0" y="0" width="100" height="75" rx="5" fill="none" stroke="#c4b8a8" strokeWidth="1" strokeDasharray="4,2" />
-        <text x="50" y="42" textAnchor="middle" fontSize="10" fill="#8a8070">南海诸岛</text>
-        <circle cx="25" cy="25" r="2" fill="#d5c5b5" />
-        <circle cx="45" cy="30" r="2.5" fill="#d5c5b5" />
-        <circle cx="70" cy="22" r="2" fill="#d5c5b5" />
-        <circle cx="55" cy="55" r="2" fill="#d5c5b5" />
+        <rect x="0" y="0" width="110" height="80" rx="5" fill="white" fillOpacity={0.9} stroke="#94a3b8" strokeWidth="1" strokeDasharray="4,2" />
+        <text x="55" y="45" textAnchor="middle" fontSize="11" fill="#475569">南海诸岛</text>
+        <circle cx="28" cy="22" r="2" fill="#94a3b8" />
+        <circle cx="50" cy="28" r="2.5" fill="#94a3b8" />
+        <circle cx="78" cy="20" r="2" fill="#94a3b8" />
+        <circle cx="62" cy="58" r="2" fill="#94a3b8" />
       </g>
 
       {/* 图例 */}
-      <g transform="translate(25, 720)">
-        <rect x="0" y="0" width="120" height="130" rx="6" fill="white" fillOpacity="0.95" stroke="#e2e8f0" />
-        <text x="60" y="18" textAnchor="middle" fontSize="10" fontWeight="600" fill="#374151">灾害类型</text>
-        <line x1="10" y1="26" x2="110" y2="26" stroke="#e2e8f0" />
+      <g transform="translate(25, 680)">
+        <rect x="0" y="0" width="140" height="170" rx="6" fill="white" fillOpacity={0.95} stroke="#e2e8f0" filter="url(#dropShadow)" />
+        <text x="70" y="20" textAnchor="middle" fontSize="11" fontWeight="600" fill="#374151">灾害类型图例</text>
+        <line x1="10" y1="30" x2="130" y2="30" stroke="#e2e8f0" />
+        
+        {/* 灾害类型图例 */}
         {[
-          { type: 'earthquake', name: '地震', color: '#ef4444' },
-          { type: 'landslide', name: '滑坡', color: '#f97316' },
-          { type: 'rainstorm', name: '暴雨', color: '#3b82f6' },
-          { type: 'fire', name: '火灾', color: '#dc2626' },
-          { type: 'heatwave', name: '高温', color: '#eab308' },
-          { type: 'flood', name: '洪水', color: '#0ea5e9' },
+          { type: 'earthquake', name: '地震', color: '#ef4444', count: groupedDisasters.earthquake.length },
+          { type: 'landslide', name: '滑坡', color: '#f97316', count: groupedDisasters.landslide.length },
+          { type: 'rainstorm', name: '暴雨', color: '#3b82f6', count: groupedDisasters.rainstorm.length },
+          { type: 'fire', name: '火灾', color: '#dc2626', count: groupedDisasters.fire.length },
+          { type: 'heatwave', name: '高温', color: '#eab308', count: groupedDisasters.heatwave.length },
+          { type: 'flood', name: '洪水', color: '#0ea5e9', count: groupedDisasters.flood.length },
         ].map((item, i) => (
-          <g key={item.type} transform={`translate(12, ${40 + i * 14})`}>
+          <g key={item.type} transform={`translate(12, ${45 + i * 16})`}>
             <circle cx="5" cy="0" r="4" fill={item.color} />
             <text x="16" y="3" fontSize="9" fill="#4b5563">{item.name}</text>
+            <text x="60" y="3" fontSize="8" fill="#9ca3af">({item.count})</text>
+          </g>
+        ))}
+        
+        {/* 风险等级图例 */}
+        <line x1="10" y1="145" x2="130" y2="145" stroke="#e2e8f0" />
+        <text x="70" y="160" textAnchor="middle" fontSize="8" fill="#6b7280">
+          颜色越深，灾害风险越高
+        </text>
+      </g>
+
+      {/* 灾害带图例 */}
+      <g transform="translate(25, 560)">
+        <rect x="0" y="0" width="140" height="110" rx="6" fill="white" fillOpacity={0.95} stroke="#e2e8f0" filter="url(#dropShadow)" />
+        <text x="70" y="18" textAnchor="middle" fontSize="10" fontWeight="600" fill="#374151">主要地震带</text>
+        <line x1="10" y1="26" x2="130" y2="26" stroke="#e2e8f0" />
+        
+        {seismicBelts.map((belt, i) => (
+          <g key={i} transform={`translate(12, ${40 + i * 16})`}>
+            <line x1="0" y1="0" x2="20" y2="0" stroke={belt.color} strokeWidth="3" strokeDasharray="4,2" />
+            <text x="28" y="3" fontSize="9" fill="#4b5563">{belt.name}</text>
           </g>
         ))}
       </g>
 
       {/* 统计信息 */}
-      <g transform="translate(900, 25)">
-        <rect x="0" y="0" width="90" height="50" rx="5" fill="white" fillOpacity="0.95" stroke="#e2e8f0" />
-        <text x="45" y="24" textAnchor="middle" fontSize="18" fontWeight="700" fill="#2563eb">{disasterLocations.length}</text>
-        <text x="45" y="40" textAnchor="middle" fontSize="8" fill="#64748b">灾害案例点</text>
+      <g transform="translate(880, 25)">
+        <rect x="0" y="0" width="120" height="60" rx="6" fill="white" fillOpacity={0.95} stroke="#e2e8f0" filter="url(#dropShadow)" />
+        <text x="60" y="28" textAnchor="middle" fontSize="24" fontWeight="700" fill="#2563eb">{disasterLocations.length}</text>
+        <text x="60" y="48" textAnchor="middle" fontSize="10" fill="#64748b">历史灾害案例点</text>
       </g>
 
       {/* 地图标题 */}
       <g transform="translate(512, 28)">
-        <rect x="-75" y="-12" width="150" height="24" rx="12" fill="white" fillOpacity="0.92" stroke="#e2e8f0" />
-        <text x="0" y="5" textAnchor="middle" fontSize="12" fontWeight="500" fill="#1e293b">中国自然灾害分布图</text>
+        <rect x="-90" y="-14" width="180" height="28" rx="14" fill="white" fillOpacity={0.95} stroke="#e2e8f0" filter="url(#dropShadow)" />
+        <text x="0" y="5" textAnchor="middle" fontSize="13" fontWeight="600" fill="#1e293b">中国自然灾害分布图</text>
       </g>
+
+      {/* 省份悬停提示 */}
+      {hoveredProvince && (
+        <g transform="translate(512, 60)">
+          <rect x="-40" y="-10" width="80" height="20" rx="4" fill="#1e293b" fillOpacity={0.9} />
+          <text x="0" y="3" textAnchor="middle" fontSize="10" fill="white">{hoveredProvince}</text>
+        </g>
+      )}
     </svg>
   );
 }
