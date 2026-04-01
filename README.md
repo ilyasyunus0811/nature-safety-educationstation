@@ -15,7 +15,7 @@ This scaffold provides a robust foundation built with:
   🎨 Next Themes - Perfect dark mode in 2 lines of code
 
 📋 Forms & Validation
-  🎣 React Hook Form** - Performant forms with easy validation
+  🎣 React Hook Form - Performant forms with easy validation
   ✅ Zod** - TypeScript-first schema validation
 
 🔄 State Management & Data Fetching
