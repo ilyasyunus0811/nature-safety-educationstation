@@ -51,9 +51,9 @@ const navItems: Array<{
   description: string;
 }> = [
   { id: 'disaster', label: '灾害科普', icon: BookOpen, description: '自然灾害百科与游戏' },
-  { id: 'scenario', label: '教学场景', icon: Gamepad2, description: '沉浸式剧情选择游戏' },
+  { id: 'scenario', label: '场景', icon: Gamepad2, description: '沉浸式剧情选择游戏' },
   { id: 'ai', label: 'AI互动', icon: MessageCircle, description: '嵌入式AI助教' },
-  { id: 'video', label: '视频资源', icon: Video, description: '应急科普视频' },
+  { id: 'video', label: '视频', icon: Video, description: '应急科普视频' },
   { id: 'map', label: '灾害地图', icon: Globe, description: '中国灾害分布' },
   { id: 'reflection', label: '反思', icon: PenLine, description: '学习反思表单' },
 ];
