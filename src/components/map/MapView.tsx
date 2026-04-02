@@ -205,8 +205,8 @@ export default function MapView() {
       {/* Main Content */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
         <TabsList className="grid w-full grid-cols-2 shrink-0">
-          <TabsTrigger value="map"><Globe className="w-4 h-4 mr-1" />灾害分布</TabsTrigger>
-          <TabsTrigger value="earth"><Target className="w-4 h-4 mr-1" />3D地球</TabsTrigger>
+          <TabsTrigger value="map"><Globe className="w-4 h-4 mr-1" />平面视图</TabsTrigger>
+          <TabsTrigger value="earth"><Target className="w-4 h-4 mr-1" />3D地球视图</TabsTrigger>
         </TabsList>
 
         {/* 灾害分布地图 - 只用ChinaMap */}
