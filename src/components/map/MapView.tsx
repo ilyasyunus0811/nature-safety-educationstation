@@ -223,16 +223,16 @@ export default function MapView() {
         ))}
       </div>
 
-      {/* Main Content */}
+      {/* Main Content - 地图区域扩展到全宽 */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
         <TabsList className="grid w-full grid-cols-2 shrink-0">
           <TabsTrigger value="map"><Globe className="w-4 h-4 mr-1" />平面视图</TabsTrigger>
           <TabsTrigger value="earth"><Target className="w-4 h-4 mr-1" />3D地球视图</TabsTrigger>
         </TabsList>
 
-        {/* 灾害分布地图 - 点击灾害点可查看详情 */}
+        {/* 灾害分布地图 - 点击灾害点可查看详情 - 扩展到更宽区域 */}
         <TabsContent value="map" className="mt-2">
-          <div className="relative rounded-xl overflow-hidden border shadow-lg w-full bg-gradient-to-br from-sky-50 to-blue-100 dark:from-slate-900 dark:to-slate-800 h-[550px] md:h-[620px] lg:h-[680px] xl:h-[750px]">
+          <div className="relative rounded-xl overflow-hidden border shadow-lg bg-gradient-to-br from-sky-50 to-blue-100 dark:from-slate-900 dark:to-slate-800 h-[480px] md:h-[550px] lg:h-[600px] xl:h-[650px] -mx-2 md:-mx-4 lg:-mx-8 w-[calc(100%+1rem)] md:w-[calc(100%+2rem)] lg:w-[calc(100%+4rem)]">
             <ChinaMap
               onSelectDisaster={handleSelectDisasterFromMap}
             />
