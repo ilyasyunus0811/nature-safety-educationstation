@@ -3,7 +3,7 @@
 import { memo, useState, useMemo } from 'react';
 
 // 灾害类型
-type DisasterType = 'earthquake' | 'landslide' | 'rainstorm' | 'fire' | 'heatwave' | 'flood';
+type DisasterType = 'earthquake' | 'landslide' | 'rainstorm' | 'fire' | 'heatwave' | 'flood' | 'freezing';
 
 // 灾害点数据
 interface DisasterLocation {
@@ -17,40 +17,44 @@ interface DisasterLocation {
   magnitude?: string;
 }
 
-// 真实灾害案例数据 - 26个点位（优化坐标）
+// 灾害案例数据（2008-2026年，按年份从新到旧排序）
 const disasterLocations: DisasterLocation[] = [
-  // 地震 (8个)
-  { id: 'e1', name: '汶川', province: '四川', type: 'earthquake', lat: 31.0, lng: 103.4, year: 2008, magnitude: '8.0级' },
-  { id: 'e2', name: '唐山', province: '河北', type: 'earthquake', lat: 39.6, lng: 118.2, year: 1976, magnitude: '7.8级' },
-  { id: 'e3', name: '玉树', province: '青海', type: 'earthquake', lat: 33.0, lng: 96.8, year: 2010, magnitude: '7.1级' },
-  { id: 'e4', name: '海城', province: '辽宁', type: 'earthquake', lat: 40.7, lng: 122.7, year: 1975, magnitude: '7.3级' },
-  { id: 'e5', name: '邢台', province: '河北', type: 'earthquake', lat: 37.1, lng: 114.5, year: 1966, magnitude: '7.2级' },
-  { id: 'e6', name: '丽江', province: '云南', type: 'earthquake', lat: 26.9, lng: 100.2, year: 1996, magnitude: '7.0级' },
-  { id: 'e7', name: '九寨沟', province: '四川', type: 'earthquake', lat: 33.3, lng: 103.9, year: 2017, magnitude: '7.0级' },
-  { id: 'e8', name: '花莲', province: '台湾', type: 'earthquake', lat: 23.9, lng: 121.5, year: 2024, magnitude: '7.3级' },
-  // 滑坡 (4个)
-  { id: 'l1', name: '舟曲', province: '甘肃', type: 'landslide', lat: 33.8, lng: 104.4, year: 2010, magnitude: '特大泥石流' },
-  { id: 'l2', name: '茂县', province: '四川', type: 'landslide', lat: 31.7, lng: 103.9, year: 2017, magnitude: '特大滑坡' },
-  { id: 'l3', name: '盐津', province: '云南', type: 'landslide', lat: 28.1, lng: 104.2, year: 2006, magnitude: '特大滑坡' },
-  { id: 'l4', name: '新滩', province: '湖北', type: 'landslide', lat: 30.8, lng: 110.8, year: 1985, magnitude: '大型滑坡' },
-  // 暴雨 (5个)
-  { id: 'r1', name: '郑州', province: '河南', type: 'rainstorm', lat: 34.7, lng: 113.6, year: 2021, magnitude: '特大暴雨' },
-  { id: 'r2', name: '北京', province: '北京', type: 'rainstorm', lat: 39.9, lng: 116.4, year: 2012, magnitude: '特大暴雨' },
-  { id: 'r3', name: '温州', province: '浙江', type: 'rainstorm', lat: 27.9, lng: 120.7, year: 2006, magnitude: '超强台风暴雨' },
-  { id: 'r4', name: '汕头', province: '广东', type: 'rainstorm', lat: 23.4, lng: 116.7, year: 1922, magnitude: '强台风海啸' },
-  { id: 'r5', name: '海口', province: '海南', type: 'rainstorm', lat: 20.0, lng: 110.3, year: 2014, magnitude: '超强台风' },
-  // 火灾 (3个)
-  { id: 'f1', name: '大兴安岭', province: '内蒙古', type: 'fire', lat: 51.7, lng: 124.8, year: 1987, magnitude: '特大森林火灾' },
-  { id: 'f2', name: '凉山', province: '四川', type: 'fire', lat: 27.9, lng: 102.3, year: 2019, magnitude: '重大森林火灾' },
-  { id: 'f3', name: '天津港', province: '天津', type: 'fire', lat: 39.1, lng: 117.2, year: 2015, magnitude: '特别重大火灾爆炸' },
-  // 高温 (3个)
-  { id: 'h1', name: '重庆', province: '重庆', type: 'heatwave', lat: 29.6, lng: 106.5, year: 2022, magnitude: '极端高温' },
-  { id: 'h2', name: '武汉', province: '湖北', type: 'heatwave', lat: 30.6, lng: 114.3, year: 2013, magnitude: '极端高温' },
-  { id: 'h3', name: '南京', province: '江苏', type: 'heatwave', lat: 32.1, lng: 118.8, year: 2022, magnitude: '极端高温' },
-  // 洪水 (3个)
-  { id: 'fl1', name: '长江流域', province: '多省', type: 'flood', lat: 30.5, lng: 114.3, year: 1998, magnitude: '特大洪水' },
-  { id: 'fl2', name: '淮河流域', province: '多省', type: 'flood', lat: 33.5, lng: 116.5, year: 2003, magnitude: '特大洪水' },
-  { id: 'fl3', name: '珠江流域', province: '广东', type: 'flood', lat: 23.1, lng: 113.3, year: 1994, magnitude: '特大洪水' },
+  // 2026年
+  { id: '1', name: '定日地震', province: '西藏', type: 'earthquake', lat: 28.3, lng: 87.1, year: 2026, magnitude: '6.8级' },
+  // 2025年
+  { id: '2', name: '昭通滑坡', province: '云南', type: 'landslide', lat: 27.4, lng: 103.7, year: 2025, magnitude: '特大山体滑坡' },
+  // 2024年
+  { id: '3', name: '花莲地震', province: '台湾', type: 'earthquake', lat: 23.9, lng: 121.5, year: 2024, magnitude: '7.3级' },
+  { id: '4', name: '全国高温', province: '多省', type: 'heatwave', lat: 32.0, lng: 110.0, year: 2024, magnitude: '极端高温' },
+  // 2023年
+  { id: '5', name: '京津冀暴雨', province: '河北', type: 'rainstorm', lat: 39.0, lng: 116.5, year: 2023, magnitude: '特大暴雨' },
+  // 2022年
+  { id: '6', name: '川渝高温', province: '重庆', type: 'heatwave', lat: 29.6, lng: 106.5, year: 2022, magnitude: '极端高温' },
+  { id: '7', name: '重庆山火', province: '重庆', type: 'fire', lat: 29.8, lng: 106.8, year: 2022, magnitude: '重大森林火灾' },
+  // 2021年
+  { id: '8', name: '郑州暴雨', province: '河南', type: 'rainstorm', lat: 34.7, lng: 113.6, year: 2021, magnitude: '特大暴雨' },
+  // 2020年
+  { id: '9', name: '长江洪涝', province: '多省', type: 'flood', lat: 30.5, lng: 114.3, year: 2020, magnitude: '特大洪水' },
+  // 2019年
+  { id: '10', name: '凉山火灾', province: '四川', type: 'fire', lat: 27.9, lng: 102.3, year: 2019, magnitude: '重大森林火灾' },
+  // 2017年
+  { id: '11', name: '九寨沟地震', province: '四川', type: 'earthquake', lat: 33.3, lng: 103.9, year: 2017, magnitude: '7.0级' },
+  { id: '12', name: '茂县滑坡', province: '四川', type: 'landslide', lat: 31.7, lng: 103.9, year: 2017, magnitude: '特大山体滑坡' },
+  // 2016年
+  { id: '13', name: '长江洪涝', province: '湖北', type: 'flood', lat: 30.6, lng: 114.3, year: 2016, magnitude: '特大洪水' },
+  // 2015年
+  { id: '14', name: '天津港爆炸', province: '天津', type: 'fire', lat: 39.1, lng: 117.2, year: 2015, magnitude: '特别重大爆炸' },
+  { id: '15', name: '山阳滑坡', province: '陕西', type: 'landslide', lat: 33.5, lng: 109.9, year: 2015, magnitude: '大型山体滑坡' },
+  // 2013年
+  { id: '16', name: '雅安地震', province: '四川', type: 'earthquake', lat: 30.3, lng: 103.0, year: 2013, magnitude: '7.0级' },
+  // 2012年
+  { id: '17', name: '北京暴雨', province: '北京', type: 'rainstorm', lat: 39.9, lng: 116.4, year: 2012, magnitude: '特大暴雨' },
+  // 2010年
+  { id: '18', name: '舟曲泥石流', province: '甘肃', type: 'landslide', lat: 33.8, lng: 104.4, year: 2010, magnitude: '特大泥石流' },
+  { id: '19', name: '玉树地震', province: '青海', type: 'earthquake', lat: 33.0, lng: 96.8, year: 2010, magnitude: '7.1级' },
+  // 2008年
+  { id: '20', name: '汶川地震', province: '四川', type: 'earthquake', lat: 31.0, lng: 103.4, year: 2008, magnitude: '8.0级' },
+  { id: '21', name: '南方冰灾', province: '湖南', type: 'freezing', lat: 28.2, lng: 112.9, year: 2008, magnitude: '特大冰冻灾害' },
 ];
 
 // 灾害颜色配置
@@ -61,6 +65,7 @@ const disasterColors: Record<DisasterType, string> = {
   fire: '#dc2626',
   heatwave: '#eab308',
   flood: '#0ea5e9',
+  freezing: '#64748b',
 };
 
 // 省份灾害风险等级配置
@@ -200,6 +205,7 @@ export default function ChinaMap() {
       fire: [],
       heatwave: [],
       flood: [],
+      freezing: [],
     };
     disasterLocations.forEach(loc => {
       groups[loc.type].push(loc);
@@ -367,8 +373,9 @@ export default function ChinaMap() {
           { type: 'fire', name: '火灾', color: '#dc2626', count: groupedDisasters.fire.length },
           { type: 'heatwave', name: '高温', color: '#eab308', count: groupedDisasters.heatwave.length },
           { type: 'flood', name: '洪水', color: '#0ea5e9', count: groupedDisasters.flood.length },
+          { type: 'freezing', name: '冰冻', color: '#64748b', count: groupedDisasters.freezing.length },
         ].map((item, i) => (
-          <g key={item.type} transform={`translate(12, ${45 + i * 16})`}>
+          <g key={item.type} transform={`translate(12, ${45 + i * 14})`}>
             <circle cx="5" cy="0" r="4" fill={item.color} />
             <text x="16" y="3" fontSize="9" fill="#4b5563">{item.name}</text>
             <text x="60" y="3" fontSize="8" fill="#9ca3af">({item.count})</text>
@@ -376,8 +383,8 @@ export default function ChinaMap() {
         ))}
         
         {/* 风险等级图例 */}
-        <line x1="10" y1="145" x2="130" y2="145" stroke="#e2e8f0" />
-        <text x="70" y="160" textAnchor="middle" fontSize="8" fill="#6b7280">
+        <line x1="10" y1="155" x2="130" y2="155" stroke="#e2e8f0" />
+        <text x="70" y="170" textAnchor="middle" fontSize="8" fill="#6b7280">
           颜色越深，灾害风险越高
         </text>
       </g>
