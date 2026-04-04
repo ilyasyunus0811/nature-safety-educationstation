@@ -261,7 +261,7 @@ export default function MapView() {
       {/* 地图声明 */}
       <div className="text-center py-2 px-4">
         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          本地图数据仅供参考，实际边界以官方公布为准。地图完整表示中国领土，包括台湾地区、南海诸岛等，完整表示祖国领土的完整性。
+          本地图数据仅供参考，实际边界以官方公布为准。地图完整表示中国领土，包括台湾地区、南海诸岛等。本地图仅用于科普教育仅参考！
         </p>
       </div>
 
