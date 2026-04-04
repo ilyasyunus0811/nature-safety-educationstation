@@ -351,14 +351,43 @@ export default function MapView() {
                 })}
               </div>
             </div>
-            {/* 当前选中提示 */}
-            {selectedYear && (
-              <div className="mt-3 pt-3 border-t border-blue-200 dark:border-slate-600">
-                <p className="text-sm text-slate-600 dark:text-slate-300">
-                  📅 已选择 <span className="font-bold text-blue-600 dark:text-blue-400">{selectedYear}年</span> 的 {filteredLocations.length} 个灾害案例
-                </p>
+            {/* 滑动杆选择器 */}
+            <div className="mt-4 pt-3 border-t border-blue-200 dark:border-slate-600">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-slate-500">2008</span>
+                <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
+                  {selectedYear || '全部年份'}
+                </span>
+                <span className="text-xs text-slate-500">2026</span>
               </div>
-            )}
+              <input
+                type="range"
+                min={0}
+                max={disasterYears.length}
+                value={selectedYear ? disasterYears.indexOf(selectedYear) + 1 : 0}
+                onChange={(e) => {
+                  const index = parseInt(e.target.value);
+                  if (index === 0) {
+                    setSelectedYear(null);
+                  } else {
+                    setSelectedYear(disasterYears[index - 1]);
+                  }
+                }}
+                className="w-full h-2 bg-gradient-to-r from-slate-200 to-blue-300 dark:from-slate-600 dark:to-blue-600 rounded-lg appearance-none cursor-pointer slider-thumb"
+                style={{
+                  background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${selectedYear ? ((disasterYears.indexOf(selectedYear) + 1) / disasterYears.length * 100) : 0}%, #e2e8f0 ${selectedYear ? ((disasterYears.indexOf(selectedYear) + 1) / disasterYears.length * 100) : 0}%, #e2e8f0 100%)`
+                }}
+              />
+              <div className="flex justify-between mt-1">
+                <span className="text-[10px] text-slate-400">← 拖动选择年份 →</span>
+                <button
+                  onClick={() => setSelectedYear(null)}
+                  className="text-[10px] text-blue-500 hover:text-blue-600"
+                >
+                  重置
+                </button>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
