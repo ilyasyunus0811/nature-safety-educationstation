@@ -121,18 +121,34 @@ const colorClasses: Record<string, string> = {
   slate: 'bg-slate-500',
 };
 
+// 获取所有有灾害的年份（从新到旧）
+const getDisasterYears = () => {
+  const years = new Set(disasterLocations.map(d => d.year));
+  return Array.from(years).sort((a, b) => b - a);
+};
+const disasterYears = getDisasterYears();
+
 export default function MapView() {
   const [selectedLocation, setSelectedLocation] = useState<typeof disasterLocations[0] | null>(null);
   const [activeTab, setActiveTab] = useState('map');
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [selectedProvince, setSelectedProvince] = useState<string>('');
   const [selected3DLocation, setSelected3DLocation] = useState<string | null>(null);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
 
   const { setCurrentView, startScenario } = useGameState();
 
+  // 根据类型和年份筛选
   const filteredLocations = useMemo(() => {
-    return selectedType ? disasterLocations.filter(loc => loc.type === selectedType) : disasterLocations;
-  }, [selectedType]);
+    let result = disasterLocations;
+    if (selectedType) {
+      result = result.filter(loc => loc.type === selectedType);
+    }
+    if (selectedYear) {
+      result = result.filter(loc => loc.year === selectedYear);
+    }
+    return result;
+  }, [selectedType, selectedYear]);
 
   const provinceRisk = useMemo(() => {
     if (!selectedProvince) return null;
@@ -267,59 +283,134 @@ export default function MapView() {
 
       {/* 灾害案例列表 */}
       <div className="shrink-0">
-        {/* 时间线 */}
-        <div className="mb-4 p-3 bg-gradient-to-r from-slate-50 to-blue-50 dark:from-slate-800 dark:to-slate-700 rounded-lg border">
-          <div className="flex items-center gap-2 mb-2">
-            <Clock className="w-4 h-4 text-blue-500" />
-            <span className="text-xs font-medium text-muted-foreground">灾害时间线（新→旧）</span>
-          </div>
-          <div className="relative overflow-x-auto">
-            <div className="flex items-center gap-1 min-w-max py-1">
-              {[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2017, 2016, 2015, 2013, 2012, 2010, 2008].map((year, index, arr) => {
-                const hasDisaster = disasterLocations.some(d => d.year === year);
-                const disasters = disasterLocations.filter(d => d.year === year);
-                return (
-                  <div key={year} className="flex items-center">
-                    <div 
-                      className={`flex flex-col items-center cursor-pointer transition-all ${hasDisaster ? 'opacity-100' : 'opacity-40'}`}
-                      title={disasters.map(d => d.name).join(', ') || '无记录'}
-                    >
-                      <div className={`w-2 h-2 rounded-full ${hasDisaster ? 'bg-red-500' : 'bg-gray-300'}`} />
-                      <span className="text-[10px] text-muted-foreground mt-1">{year}</span>
-                    </div>
-                    {index < arr.length - 1 && (
-                      <div className="w-4 h-[2px] bg-gradient-to-r from-gray-200 to-gray-100 dark:from-gray-600 dark:to-gray-700 mx-0.5" />
-                    )}
-                  </div>
-                );
-              })}
+        {/* 大时间线 - 可滑动选择 */}
+        <Card className="mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-slate-700 border-blue-200 dark:border-slate-600">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Clock className="w-5 h-5 text-blue-500" />
+                <span className="text-sm font-semibold">灾害时间线</span>
+              </div>
+              {selectedYear && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedYear(null)}
+                  className="text-xs h-7 px-2"
+                >
+                  显示全部
+                </Button>
+              )}
             </div>
-          </div>
-        </div>
+            {/* 横向可滑动时间线 */}
+            <div className="relative overflow-x-auto pb-2 scrollbar-thin">
+              <div className="flex items-center gap-2 min-w-max">
+                {/* 全部按钮 */}
+                <button
+                  onClick={() => setSelectedYear(null)}
+                  className={cn(
+                    "flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all",
+                    selectedYear === null
+                      ? "bg-blue-500 text-white shadow-lg shadow-blue-500/30"
+                      : "bg-white dark:bg-slate-600 text-slate-600 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-500"
+                  )}
+                >
+                  全部
+                </button>
+                {/* 分隔线 */}
+                <div className="w-px h-8 bg-slate-300 dark:bg-slate-500" />
+                {/* 年份按钮 */}
+                {disasterYears.map((year, index) => {
+                  const disasters = disasterLocations.filter(d => d.year === year);
+                  const disasterCount = disasters.length;
+                  return (
+                    <div key={year} className="flex items-center">
+                      <button
+                        onClick={() => setSelectedYear(year)}
+                        className={cn(
+                          "flex-shrink-0 flex flex-col items-center px-4 py-2 rounded-xl transition-all min-w-[70px]",
+                          selectedYear === year
+                            ? "bg-gradient-to-br from-blue-500 to-indigo-500 text-white shadow-lg shadow-blue-500/30 scale-105"
+                            : "bg-white dark:bg-slate-600 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-500 hover:scale-102"
+                        )}
+                      >
+                        <span className="text-base font-bold">{year}</span>
+                        <span className={cn(
+                          "text-xs mt-0.5",
+                          selectedYear === year ? "text-blue-100" : "text-slate-400"
+                        )}>
+                          {disasterCount}个案例
+                        </span>
+                      </button>
+                      {/* 连接线 */}
+                      {index < disasterYears.length - 1 && (
+                        <div className="w-6 h-0.5 bg-gradient-to-r from-blue-300 to-indigo-300 dark:from-slate-500 dark:to-slate-600 mx-1" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            {/* 当前选中提示 */}
+            {selectedYear && (
+              <div className="mt-3 pt-3 border-t border-blue-200 dark:border-slate-600">
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  📅 已选择 <span className="font-bold text-blue-600 dark:text-blue-400">{selectedYear}年</span> 的 {filteredLocations.length} 个灾害案例
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* 列表标题 */}
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-sm font-semibold flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-500" />
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-base font-semibold flex items-center gap-2">
+            <AlertTriangle className="w-5 h-5 text-amber-500" />
             灾害案例列表
           </h3>
-          <span className="text-xs text-muted-foreground">共 {filteredLocations.length} 个案例</span>
+          <span className="text-sm text-muted-foreground">共 {filteredLocations.length} 个案例</span>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+
+        {/* 单列卡片列表 */}
+        <div className="flex flex-col gap-3">
           {filteredLocations.map((location) => {
             const typeInfo = getTypeInfo(location.type);
             return (
-              <Card key={location.id} className="hover:shadow-lg transition-shadow cursor-pointer hover:scale-[1.02] group" onClick={() => setSelectedLocation(location)}>
-                <CardContent className="p-3">
-                  <div className="flex items-start gap-3">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-base ${colorClasses[typeInfo.color] || 'bg-gray-500'}`}>
+              <Card
+                key={location.id}
+                className="hover:shadow-lg transition-all cursor-pointer hover:scale-[1.01] group border-l-4"
+                style={{ borderLeftColor: typeInfo.color === 'red' ? '#ef4444' : typeInfo.color === 'orange' ? '#f97316' : typeInfo.color === 'blue' ? '#3b82f6' : typeInfo.color === 'amber' ? '#f59e0b' : typeInfo.color === 'yellow' ? '#eab308' : typeInfo.color === 'cyan' ? '#06b6d4' : '#64748b' }}
+                onClick={() => setSelectedLocation(location)}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-4">
+                    {/* 图标 */}
+                    <div className={cn(
+                      "w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-md",
+                      colorClasses[typeInfo.color] || 'bg-gray-500'
+                    )}>
                       {typeInfo.icon}
                     </div>
+                    {/* 信息 */}
                     <div className="flex-1 min-w-0">
-                      <div className="font-medium truncate text-sm">{location.name}</div>
-                      <div className="text-xs text-muted-foreground">{location.province} · {location.year}年</div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-bold text-lg">{location.name}</span>
+                        <Badge variant="outline" className="text-xs">{location.year}年</Badge>
+                      </div>
+                      <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5" />
+                          {location.province}
+                        </span>
+                        {location.magnitude && (
+                          <span className="text-red-500 dark:text-red-400 font-medium">
+                            {location.magnitude}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    {/* 箭头 */}
+                    <ChevronRight className="w-5 h-5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
                 </CardContent>
               </Card>
