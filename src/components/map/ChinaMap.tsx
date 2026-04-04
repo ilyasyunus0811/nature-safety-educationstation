@@ -191,7 +191,7 @@ export default function ChinaMap({ onSelectDisaster }: ChinaMapProps) {
       </g>
 
       {/* 南海诸岛示意框 */}
-      <g transform="translate(860, 650)">
+      <g transform="translate(900, 800)">
         <rect x="0" y="0" width="110" height="80" rx="5" fill="white" fillOpacity={0.9} stroke="#94a3b8" strokeWidth="1" strokeDasharray="4,2" />
         <text x="55" y="45" textAnchor="middle" fontSize="11" fill="#475569">南海诸岛</text>
         <circle cx="28" cy="22" r="2" fill="#94a3b8" />
