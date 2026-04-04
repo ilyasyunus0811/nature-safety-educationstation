@@ -232,12 +232,6 @@ export default function ChinaMap({ onSelectDisaster }: ChinaMapProps) {
         </text>
       </g>
 
-      {/* 地图标题 */}
-      <g transform="translate(512, 28)">
-        <rect x="-90" y="-14" width="180" height="28" rx="14" fill="white" fillOpacity={0.95} stroke="#e2e8f0" filter="url(#dropShadow)" />
-        <text x="0" y="5" textAnchor="middle" fontSize="13" fontWeight="600" fill="#1e293b">中国自然灾害分布图</text>
-      </g>
-
       {/* 省份悬停提示 */}
       {hoveredProvince && (
         <g transform="translate(512, 60)">
