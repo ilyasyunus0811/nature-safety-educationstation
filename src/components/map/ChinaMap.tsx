@@ -151,24 +151,6 @@ export default function ChinaMap({ onSelectDisaster }: ChinaMapProps) {
         })}
       </g>
 
-      {/* 主要河流 */}
-      <g fill="none" stroke="#7dd3fc" strokeWidth="2" strokeLinecap="round" opacity={0.5}>
-        {/* 黄河 */}
-        <path d="M 160,310 C 200,305 260,320 320,335 C 380,350 440,330 500,305 C 560,278 620,268 680,290 C 740,315 780,350 810,395" />
-        {/* 长江 */}
-        <path d="M 130,480 C 200,475 300,485 400,495 C 500,505 600,500 700,490 C 780,482 840,480 890,490" />
-        {/* 珠江 */}
-        <path d="M 450,680 C 500,688 560,695 620,710 C 680,725 720,745 750,770" />
-      </g>
-
-      {/* 主要湖泊 */}
-      <g fill="#7dd3fc" opacity={0.5}>
-        <ellipse cx="295" cy="365" rx="18" ry="10" />
-        <ellipse cx="650" cy="510" rx="10" ry="15" />
-        <ellipse cx="575" cy="505" rx="14" ry="10" />
-        <ellipse cx="780" cy="465" rx="8" ry="6" />
-      </g>
-
       {/* 灾害点标记 */}
       <g id="disaster-points">
         {chinaDisasters.map((location) => {
