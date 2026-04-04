@@ -232,7 +232,7 @@ export default function MapView() {
 
         {/* 灾害分布地图 - 点击灾害点可查看详情 */}
         <TabsContent value="map" className="mt-2">
-          <div className="relative rounded-xl overflow-hidden border shadow-lg w-full bg-gradient-to-br from-sky-50 to-blue-100 dark:from-slate-900 dark:to-slate-800" style={{ height: '500px' }}>
+          <div className="relative rounded-xl overflow-hidden border shadow-lg w-full bg-gradient-to-br from-sky-50 to-blue-100 dark:from-slate-900 dark:to-slate-800 h-[550px] md:h-[620px] lg:h-[680px] xl:h-[750px]">
             <ChinaMap
               onSelectDisaster={handleSelectDisasterFromMap}
             />
