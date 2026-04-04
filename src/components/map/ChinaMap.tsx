@@ -232,13 +232,6 @@ export default function ChinaMap({ onSelectDisaster }: ChinaMapProps) {
         </text>
       </g>
 
-      {/* 统计信息 */}
-      <g transform="translate(880, 25)">
-        <rect x="0" y="0" width="120" height="60" rx="6" fill="white" fillOpacity={0.95} stroke="#e2e8f0" filter="url(#dropShadow)" />
-        <text x="60" y="28" textAnchor="middle" fontSize="24" fontWeight="700" fill="#2563eb">{chinaDisasters.length}</text>
-        <text x="60" y="48" textAnchor="middle" fontSize="10" fill="#64748b">历史灾害案例点</text>
-      </g>
-
       {/* 地图标题 */}
       <g transform="translate(512, 28)">
         <rect x="-90" y="-14" width="180" height="28" rx="14" fill="white" fillOpacity={0.95} stroke="#e2e8f0" filter="url(#dropShadow)" />
