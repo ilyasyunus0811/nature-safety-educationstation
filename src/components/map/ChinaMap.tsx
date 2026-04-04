@@ -127,6 +127,7 @@ export default function ChinaMap({ onSelectDisaster }: ChinaMapProps) {
   return (
     <svg
       viewBox="0 0 1024 900"
+      preserveAspectRatio="none"
       className="w-full h-full"
       style={{ fontFamily: 'system-ui, sans-serif' }}
     >
