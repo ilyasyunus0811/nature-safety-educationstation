@@ -382,6 +382,23 @@ export const chinaDisasters: ChinaDisaster[] = [
     posX: 48,
     posY: 48,
   },
+  {
+    id: '26',
+    name: '台风威马逊',
+    province: '海南',
+    type: 'rainstorm',
+    lat: 20.0,
+    lng: 110.8,
+    year: 2014,
+    magnitude: '超强台风',
+    description: '2014年7月超强台风"威马逊"登陆海南文昌，是1949年以来登陆中国最强的台风。',
+    casualties: '88人死亡，18人失踪',
+    economicLoss: '约446亿元',
+    secondaryDisaster: '风暴潮、城市内涝',
+    lesson: '超强台风防御、海岛基础设施、应急避难场所',
+    posX: 63,
+    posY: 62,
+  },
   // 2013年
   {
     id: '16',
