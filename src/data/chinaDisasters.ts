@@ -188,6 +188,23 @@ export const chinaDisasters: ChinaDisaster[] = [
     posX: 60,
     posY: 32,
   },
+  {
+    id: '28',
+    name: '山西洪涝',
+    province: '山西',
+    type: 'flood',
+    lat: 35.5,
+    lng: 111.5,
+    year: 2021,
+    magnitude: '特大秋汛',
+    description: '2021年10月山西特大秋汛洪涝，历史罕见的北方秋汛灾害。',
+    casualties: '15人死亡',
+    economicLoss: '约50亿元',
+    secondaryDisaster: '山洪、农田淹没',
+    lesson: '北方秋汛防范、水库调度、农田排涝',
+    posX: 58,
+    posY: 28,
+  },
   // 2020年
   {
     id: '9',
