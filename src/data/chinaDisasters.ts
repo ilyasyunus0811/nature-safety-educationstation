@@ -312,6 +312,24 @@ export const chinaDisasters: ChinaDisaster[] = [
     posX: 52,
     posY: 33,
   },
+  // 2014年
+  {
+    id: '22',
+    name: '昭通地震',
+    province: '云南',
+    type: 'earthquake',
+    lat: 27.2,
+    lng: 103.5,
+    year: 2014,
+    magnitude: '6.5级',
+    description: '2014年8月3日云南昭通鲁甸县6.5级地震，震源深度12公里。',
+    casualties: '617人死亡，3143人受伤',
+    economicLoss: '约200亿元',
+    secondaryDisaster: '山体滑坡、堰塞湖',
+    lesson: '农村建筑抗震、地震预警系统、山区救援协调',
+    posX: 48,
+    posY: 48,
+  },
   // 2013年
   {
     id: '16',
