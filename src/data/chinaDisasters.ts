@@ -470,6 +470,23 @@ export const chinaDisasters: ChinaDisaster[] = [
     posX: 33,
     posY: 35,
   },
+  {
+    id: '27',
+    name: '关岭滑坡',
+    province: '贵州',
+    type: 'landslide',
+    lat: 25.8,
+    lng: 105.5,
+    year: 2010,
+    magnitude: '特大山体滑坡',
+    description: '2010年6月贵州关岭县岗乌镇特大山体滑坡，喀斯特地貌典型地质灾害。',
+    casualties: '99人死亡失踪',
+    economicLoss: '约10亿元',
+    secondaryDisaster: '泥石流、河道堵塞',
+    lesson: '喀斯特地貌监测、滑坡预警、危险区域识别',
+    posX: 50,
+    posY: 50,
+  },
   // 2008年
   {
     id: '20',
