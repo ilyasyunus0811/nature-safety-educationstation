@@ -295,6 +295,23 @@ export const chinaDisasters: ChinaDisaster[] = [
     posX: 55,
     posY: 38,
   },
+  {
+    id: '24',
+    name: '台风莫兰蒂',
+    province: '福建',
+    type: 'rainstorm',
+    lat: 24.5,
+    lng: 118.3,
+    year: 2016,
+    magnitude: '超强台风',
+    description: '2016年9月超强台风"莫兰蒂"登陆福建厦门，是1949年以来登陆福建最强的台风。',
+    casualties: '28人死亡，多人受伤',
+    economicLoss: '约120亿元',
+    secondaryDisaster: '城市内涝、建筑损毁',
+    lesson: '台风防御体系、沿海建筑抗风、应急疏散预案',
+    posX: 72,
+    posY: 52,
+  },
   // 2015年
   {
     id: '14',
