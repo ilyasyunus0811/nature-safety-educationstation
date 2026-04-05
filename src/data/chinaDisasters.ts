@@ -224,6 +224,24 @@ export const chinaDisasters: ChinaDisaster[] = [
     posX: 45,
     posY: 48,
   },
+  // 2018年
+  {
+    id: '23',
+    name: '台风山竹',
+    province: '广东',
+    type: 'rainstorm',
+    lat: 22.0,
+    lng: 112.8,
+    year: 2018,
+    magnitude: '超强台风',
+    description: '2018年9月超强台风"山竹"登陆广东台山，是1979年以来影响华南最强的台风。',
+    casualties: '6人死亡，多人受伤',
+    economicLoss: '约142亿元',
+    secondaryDisaster: '风暴潮、城市内涝',
+    lesson: '台风预警响应、沿海防护工程、城市排水系统',
+    posX: 68,
+    posY: 55,
+  },
   // 2017年
   {
     id: '11',
