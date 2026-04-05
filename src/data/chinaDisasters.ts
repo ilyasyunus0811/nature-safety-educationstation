@@ -223,6 +223,23 @@ export const chinaDisasters: ChinaDisaster[] = [
     posX: 55,
     posY: 40,
   },
+  {
+    id: '29',
+    name: '伽师地震',
+    province: '新疆',
+    type: 'earthquake',
+    lat: 39.8,
+    lng: 77.3,
+    year: 2020,
+    magnitude: '6.4级',
+    description: '2020年1月新疆伽师县6.4级地震，西北地区典型地震灾害。',
+    casualties: '1人死亡，数十人受伤',
+    economicLoss: '约12亿元',
+    secondaryDisaster: '房屋倒塌、道路损毁',
+    lesson: '西北地区建筑抗震、地震应急响应、少数民族地区救援',
+    posX: 20,
+    posY: 25,
+  },
   // 2019年
   {
     id: '10',
