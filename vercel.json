@@ -1,0 +1,9 @@
+{
+  "buildCommand": "next build",
+  "outputDirectory": ".next",
+  "framework": "nextjs",
+  "regions": ["hkg1"],
+  "env": {
+    "GLM_API_KEY": "c41daf1fc3bc49eb86e3613d321fd0eb.k6fvfhWWgcvwARdy"
+  }
+}
