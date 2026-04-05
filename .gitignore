@@ -58,3 +58,6 @@ test-*.ts
 test-*.mjs
 run-server.sh
 start-server.sh
+
+# temporary upload files
+upload/
