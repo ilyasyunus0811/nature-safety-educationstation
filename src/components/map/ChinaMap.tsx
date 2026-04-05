@@ -182,10 +182,10 @@ export default function ChinaMap({ onSelectDisaster }: ChinaMapProps) {
         <circle cx="62" cy="58" r="2" fill="#94a3b8" />
       </g>
 
-      {/* 图例 - 与3D地图风格一致 */}
-      <foreignObject x="20" y="680" width="180" height="120">
-        <div className="bg-black/70 backdrop-blur-sm rounded-lg p-3" style={{ fontFamily: 'system-ui, sans-serif' }}>
-          <div className="text-white text-xs font-medium mb-2 opacity-80">灾害图例</div>
+      {/* 图例 - 白色半透明背景 */}
+      <foreignObject x="20" y="780" width="180" height="120">
+        <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-md" style={{ fontFamily: 'system-ui, sans-serif' }}>
+          <div className="text-slate-700 text-xs font-medium mb-2">灾害图例</div>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
             {(
               [
@@ -203,7 +203,7 @@ export default function ChinaMap({ onSelectDisaster }: ChinaMapProps) {
                   className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                   style={{ backgroundColor: disasterColors[item.type] }}
                 />
-                <span className="text-white text-[10px] flex items-center gap-0.5">
+                <span className="text-slate-600 text-[10px] flex items-center gap-0.5">
                   <span>{item.icon}</span>
                   <span>{item.name}</span>
                 </span>
