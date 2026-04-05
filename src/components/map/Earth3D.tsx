@@ -62,7 +62,7 @@ function Marker({
   const meshRef = useRef<THREE.Mesh>(null);
   useFrame((state) => {
     if (meshRef.current) {
-      const pulse = 1 + Math.sin(state.clock.elapsedTime * 3) * 0.2;
+      const pulse = 1 + Math.sin(state.clock.elapsedTime * 3) * 0.1;
       const baseScale = isSelected ? 2 : (hovered ? 1.5 : 1);
       meshRef.current.scale.setScalar(baseScale * pulse);
     }
@@ -72,8 +72,8 @@ function Marker({
     <group position={position}>
       {/* 光晕效果 */}
       <mesh>
-        <sphereGeometry args={[0.02, 16, 16]} />
-        <meshBasicMaterial color={config.color} transparent opacity={0.4} />
+        <sphereGeometry args={[0.01, 16, 16]} />
+        <meshBasicMaterial color={config.color} transparent opacity={0.25} />
       </mesh>
       
       {/* 核心标记点 */}
@@ -93,7 +93,7 @@ function Marker({
           document.body.style.cursor = 'default';
         }}
       >
-        <sphereGeometry args={[0.012, 16, 16]} />
+        <sphereGeometry args={[0.008, 16, 16]} />
         <meshBasicMaterial color={config.color} />
       </mesh>
       
