@@ -224,6 +224,23 @@ export const chinaDisasters: ChinaDisaster[] = [
     posX: 45,
     posY: 48,
   },
+  {
+    id: '25',
+    name: '台风利奇马',
+    province: '浙江',
+    type: 'rainstorm',
+    lat: 28.3,
+    lng: 121.4,
+    year: 2019,
+    magnitude: '超强台风',
+    description: '2019年8月超强台风"利奇马"登陆浙江温岭，造成严重洪涝灾害。',
+    casualties: '56人死亡，14人失踪',
+    economicLoss: '约537亿元',
+    secondaryDisaster: '洪涝、山洪、泥石流',
+    lesson: '台风预警机制、山区防洪、跨省协调救援',
+    posX: 74,
+    posY: 46,
+  },
   // 2018年
   {
     id: '23',
