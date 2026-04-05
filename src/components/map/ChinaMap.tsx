@@ -1,11 +1,10 @@
 'use client';
 
-import { memo, useState, useMemo } from 'react';
+import { useState } from 'react';
 import {
   chinaDisasters,
   disasterColors,
   type ChinaDisaster,
-  type DisasterType,
 } from '@/data/chinaDisasters';
 import { provincePaths, CHINA_BOUNDS, SVG_SIZE } from '@/data/chinaProvincePaths';
 
@@ -81,23 +80,6 @@ interface ChinaMapProps {
 export default function ChinaMap({ onSelectDisaster }: ChinaMapProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [hoveredProvince, setHoveredProvince] = useState<string | null>(null);
-
-  // 按类型分组灾害点（用于图例统计）
-  const groupedDisasters = useMemo(() => {
-    const groups: Record<DisasterType, number> = {
-      earthquake: 0,
-      landslide: 0,
-      rainstorm: 0,
-      fire: 0,
-      heatwave: 0,
-      flood: 0,
-      freezing: 0,
-    };
-    chinaDisasters.forEach(loc => {
-      groups[loc.type]++;
-    });
-    return groups;
-  }, []);
 
   return (
     <svg
@@ -200,37 +182,36 @@ export default function ChinaMap({ onSelectDisaster }: ChinaMapProps) {
         <circle cx="62" cy="58" r="2" fill="#94a3b8" />
       </g>
 
-      {/* 图例 */}
-      <g transform="translate(25, 680)">
-        <rect x="0" y="0" width="140" height="170" rx="6" fill="white" fillOpacity={0.95} stroke="#e2e8f0" filter="url(#dropShadow)" />
-        <text x="70" y="20" textAnchor="middle" fontSize="11" fontWeight="600" fill="#374151">灾害类型图例</text>
-        <line x1="10" y1="30" x2="130" y2="30" stroke="#e2e8f0" />
-
-        {/* 灾害类型图例 */}
-        {(
-          [
-            { type: 'earthquake', name: '地震' },
-            { type: 'landslide', name: '滑坡' },
-            { type: 'rainstorm', name: '暴雨' },
-            { type: 'fire', name: '火灾' },
-            { type: 'heatwave', name: '高温' },
-            { type: 'flood', name: '洪水' },
-            { type: 'freezing', name: '冰冻' },
-          ] as const
-        ).map((item, i) => (
-          <g key={item.type} transform={`translate(12, ${45 + i * 14})`}>
-            <circle cx="5" cy="0" r="4" fill={disasterColors[item.type]} />
-            <text x="16" y="3" fontSize="9" fill="#4b5563">{item.name}</text>
-            <text x="60" y="3" fontSize="8" fill="#9ca3af">({groupedDisasters[item.type]})</text>
-          </g>
-        ))}
-
-        {/* 风险等级图例 */}
-        <line x1="10" y1="155" x2="130" y2="155" stroke="#e2e8f0" />
-        <text x="70" y="170" textAnchor="middle" fontSize="8" fill="#6b7280">
-          颜色越深，灾害风险越高
-        </text>
-      </g>
+      {/* 图例 - 与3D地图风格一致 */}
+      <foreignObject x="20" y="680" width="180" height="120">
+        <div className="bg-black/70 backdrop-blur-sm rounded-lg p-3" style={{ fontFamily: 'system-ui, sans-serif' }}>
+          <div className="text-white text-xs font-medium mb-2 opacity-80">灾害图例</div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+            {(
+              [
+                { type: 'earthquake', name: '地震', icon: '🌋' },
+                { type: 'fire', name: '火灾', icon: '🔥' },
+                { type: 'rainstorm', name: '暴雨', icon: '🌧️' },
+                { type: 'flood', name: '洪水', icon: '🌊' },
+                { type: 'heatwave', name: '高温', icon: '☀️' },
+                { type: 'landslide', name: '滑坡', icon: '🏔️' },
+                { type: 'freezing', name: '冰冻', icon: '❄️' },
+              ] as const
+            ).map((item) => (
+              <div key={item.type} className="flex items-center gap-1.5">
+                <div
+                  className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                  style={{ backgroundColor: disasterColors[item.type] }}
+                />
+                <span className="text-white text-[10px] flex items-center gap-0.5">
+                  <span>{item.icon}</span>
+                  <span>{item.name}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </foreignObject>
 
       {/* 省份悬停提示 */}
       {hoveredProvince && (
